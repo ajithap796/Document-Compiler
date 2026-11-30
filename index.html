@@ -979,7 +979,7 @@
                 100% Offline &amp; Local
               </span>
             </div>
-            <p class="brand-sub">Assembler &middot; Zero-Server Local PDF Engine</p>
+            <p class="brand-sub">CA / Tax Practice Dossier Assembler &middot; Zero-Server Local PDF Engine</p>
           </div>
         </div>
 
@@ -1021,7 +1021,7 @@
           <span class="stat-item" style="color:var(--amber-700)"><span class="dot dot-pend"></span>Pending: <strong id="stat-pending">12</strong></span>
           <span class="pages-pill">
             <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
-            <span>Est. Pages: <strong id="stat-pages">2</strong></span>
+            <span>Est. Pages: <strong id="stat-pages">1</strong></span>
           </span>
           <span class="stat-item">Size: <strong id="stat-size">0.0 MB</strong></span>
           <span class="draft-status-pill">
@@ -1075,14 +1075,16 @@
             </div>
             <div class="field">
               <label for="input-fy">Financial Year (auto-updates FY Sheet)</label>
-              <input id="input-fy" class="input" type="text" list="fy-options" value="FY 2025-26" placeholder="e.g., FY 2025-26" />
-              <datalist id="fy-options">
-                <option value="FY 2026-27"></option>
-                <option value="FY 2025-26"></option>
-                <option value="FY 2024-25"></option>
-                <option value="FY 2023-24"></option>
-                <option value="FY 2022-23"></option>
-              </datalist>
+              <select id="input-fy" class="select">
+                <option value="FY 2027-28">FY 2027-28</option>
+                <option value="FY 2026-27">FY 2026-27</option>
+                <option value="FY 2025-26" selected>FY 2025-26</option>
+                <option value="FY 2024-25">FY 2024-25</option>
+                <option value="FY 2023-24">FY 2023-24</option>
+                <option value="FY 2022-23">FY 2022-23</option>
+                <option value="FY 2021-22">FY 2021-22</option>
+                <option value="FY 2020-21">FY 2020-21</option>
+              </select>
             </div>
             <div class="field">
               <label for="input-prepared-by">Prepared By</label>
@@ -1117,7 +1119,7 @@
         <div class="options-bar">
           <div class="toggles-group">
             <label class="toggle-wrap">
-              <input id="toggle-cover" type="checkbox" class="sr-only toggle-input" checked />
+              <input id="toggle-cover" type="checkbox" class="sr-only toggle-input" />
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
               <span>
                 <span class="toggle-title">Include Cover Page &amp; Index</span>
@@ -1160,7 +1162,7 @@
           <label class="btn btn-primary" style="cursor:pointer">
             <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             <span>Attach Multiple Files</span>
-            <input id="input-bulk-files" type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple />
+            <input id="input-bulk-files" type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.gif,application/pdf,image/*" multiple />
           </label>
         </div>
 
@@ -1192,7 +1194,7 @@
   <footer>
     <div class="container footer-inner">
       <span>100% offline browser processing &middot; Zero external servers &middot; Drafts &amp; files stored locally in IndexedDB</span>
-      <span>Accepts PDF, JPG, JPEG, PNG &middot; Auto-orients A4 images &middot; Bank statements capped at first 2 pages</span>
+      <span>Accepts PDF &amp; Images (JPG, PNG, WebP, BMP, GIF) &middot; Auto-fits all pages to A4 (original orientation)</span>
     </div>
   </footer>
 
@@ -1310,7 +1312,7 @@
         </label>
         <label class="btn btn-xs btn-secondary" style="cursor:pointer">
           <span>+ Add More Files</span>
-          <input id="input-bulk-more-files" type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple />
+          <input id="input-bulk-more-files" type="file" class="sr-only" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.gif,application/pdf,image/*" multiple />
         </label>
       </div>
       <div id="bulk-files-list" class="modal-body modal-body-flush"></div>
@@ -1583,7 +1585,7 @@
             quarter: ''
           },
           options: {
-            includeCover: carryFrom && carryFrom.options ? Boolean(carryFrom.options.includeCover) : true,
+            includeCover: carryFrom && carryFrom.options ? Boolean(carryFrom.options.includeCover) : false,
             insertDividers: carryFrom && carryFrom.options ? Boolean(carryFrom.options.insertDividers) : false
           },
           extras: { ind: [], firm: [], aud: [], mon: [] },
@@ -2019,7 +2021,7 @@
             quarter: (rec.metadata && rec.metadata.quarter) || ''
           },
           options: {
-            includeCover: rec.options ? Boolean(rec.options.includeCover) : true,
+            includeCover: rec.options ? Boolean(rec.options.includeCover) : false,
             insertDividers: rec.options ? Boolean(rec.options.insertDividers) : false
           },
           extras: rec.extras || { ind: [], firm: [], aud: [], mon: [] },
@@ -2045,16 +2047,17 @@
       // =========================================================================
       // 6. FILE INGESTION & SMART BULK ALLOTMENT
       // =========================================================================
-      const ACCEPTED_EXT = ['pdf', 'jpg', 'jpeg', 'png'];
+      const ACCEPTED_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'bmp', 'gif'];
 
       async function parseUploadedFile(file) {
         const ext = (file.name.split('.').pop() || '').toLowerCase();
-        if (!ACCEPTED_EXT.includes(ext)) {
-          return { error: `"${file.name}": only PDF, JPG, JPEG, and PNG files are accepted.` };
+        const isImgMime = (file.type || '').startsWith('image/');
+        const isPdf = ext === 'pdf' || file.type === 'application/pdf';
+        if (!isPdf && !isImgMime && !ACCEPTED_EXT.includes(ext)) {
+          return { error: `"${file.name}": only PDF and image files (JPG, JPEG, PNG, WebP, BMP, GIF) are accepted.` };
         }
         try {
           const arrayBuffer = await file.arrayBuffer();
-          const isPdf = ext === 'pdf';
           let pages = 1;
           let nonA4 = false;
 
@@ -2079,7 +2082,7 @@
               id: makeUid('file'),
               name: file.name,
               type: isPdf ? 'pdf' : 'image',
-              mime: isPdf ? 'application/pdf' : (ext === 'png' ? 'image/png' : 'image/jpeg'),
+              mime: isPdf ? 'application/pdf' : (file.type || (ext === 'png' ? 'image/png' : 'image/jpeg')),
               size: arrayBuffer.byteLength,
               pages: pages,
               pageLimit: '',
@@ -2352,7 +2355,7 @@
                         </span>
                         <span class="file-name">${escapeHtml(f.name)}</span>
                         <span class="file-sub">${formatBytes(f.size)} &middot; ${effPages} ${effPages === 1 ? 'pg' : 'pgs'}${f.type === 'pdf' && effPages < f.pages ? ` of ${f.pages}` : ''}</span>
-                        ${f.nonA4 ? '<span class="badge badge-warn">Not A4 size</span>' : ''}
+                        ${f.nonA4 ? '<span class="badge badge-warn">Non-A4 &rarr; Fit to A4 (orig. orientation)</span>' : (f.type === 'image' ? '<span class="badge badge-na" style="border-radius:5px;font-size:10px">Image &rarr; A4 (orig. orientation)</span>' : '')}
                         ${cap < Infinity && f.type === 'pdf' ? '<span class="file-sub">(max 2 pages)</span>' : ''}
                       </div>
                       <div class="file-controls">
@@ -2401,7 +2404,7 @@
                   <label class="drop-btn" title="Browse or drag &amp; drop PDF / JPG / PNG">
                     <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
                     <span>${fl.length > 0 ? 'Add More' : (item.isFySeparator ? 'Override PDF/Img' : 'Upload / Drop')}</span>
-                    <input type="file" class="sr-only file-input" data-item-id="${item.id}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple />
+                    <input type="file" class="sr-only file-input" data-item-id="${item.id}" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.gif,application/pdf,image/*" multiple />
                   </label>
 
                   <button type="button" class="btn btn-sm ${app.draft.na[item.id] ? 'btn-primary' : ''}" data-action="toggle-na" data-item-id="${item.id}">
@@ -2810,22 +2813,66 @@
             if (fileObj.type === 'pdf') {
               const srcPdf = await PDFDocument.load(fileObj.arrayBuffer);
               const count = getEffectiveFilePages(fileObj, item);
-              const indices = Array.from({ length: count }, (_, k) => k);
-              const copied = await mergedPdf.copyPages(srcPdf, indices);
-              copied.forEach((p) => mergedPdf.addPage(p));
+              const srcPages = srcPdf.getPages();
+
+              for (let pIdx = 0; pIdx < count; pIdx++) {
+                const srcPage = srcPages[pIdx];
+                const { width: rawW, height: rawH } = srcPage.getSize();
+                const rotAngle = ((srcPage.getRotation() && srcPage.getRotation().angle) || 0) % 360;
+                const isRotated90 = Math.abs(rotAngle) === 90 || Math.abs(rotAngle) === 270;
+                const visW = isRotated90 ? rawH : rawW;
+                const visH = isRotated90 ? rawW : rawH;
+                const isAlreadyA4 = (near(visW, A4W) && near(visH, A4H)) || (near(visW, A4H) && near(visH, A4W));
+
+                if (isAlreadyA4) {
+                  const [copiedPage] = await mergedPdf.copyPages(srcPdf, [pIdx]);
+                  mergedPdf.addPage(copiedPage);
+                } else {
+                  // Fit non-A4 PDF page proportionally onto A4 preserving original orientation
+                  try {
+                    const embedded = await mergedPdf.embedPage(srcPage);
+                    const isLandscape = rawW > rawH;
+                    const [targetW, targetH] = isLandscape ? [A4H, A4W] : [A4W, A4H];
+                    const pad = 18;
+                    const scale = Math.min((targetW - pad * 2) / embedded.width, (targetH - pad * 2) / embedded.height);
+                    const drawW = embedded.width * scale;
+                    const drawH = embedded.height * scale;
+                    const newPage = mergedPdf.addPage([targetW, targetH]);
+                    newPage.drawPage(embedded, {
+                      x: (targetW - drawW) / 2,
+                      y: (targetH - drawH) / 2,
+                      width: drawW,
+                      height: drawH
+                    });
+                    if (rotAngle) {
+                      newPage.setRotation(window.PDFLib.degrees(rotAngle));
+                    }
+                  } catch (_) {
+                    // Fallback to direct copy if a page has empty/unembeddable contents
+                    const [copiedPage] = await mergedPdf.copyPages(srcPdf, [pIdx]);
+                    mergedPdf.addPage(copiedPage);
+                  }
+                }
+              }
             } else {
               let img;
+              const lowerName = (fileObj.name || '').toLowerCase();
               try {
-                img = (fileObj.mime === 'image/png' || fileObj.name.toLowerCase().endsWith('.png'))
-                  ? await mergedPdf.embedPng(fileObj.arrayBuffer)
-                  : await mergedPdf.embedJpg(fileObj.arrayBuffer);
+                if (fileObj.mime === 'image/png' || lowerName.endsWith('.png')) {
+                  img = await mergedPdf.embedPng(fileObj.arrayBuffer);
+                } else if (fileObj.mime === 'image/jpeg' || fileObj.mime === 'image/jpg' || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) {
+                  img = await mergedPdf.embedJpg(fileObj.arrayBuffer);
+                } else {
+                  const pngBytes = await convertImageToPngBytes(fileObj.arrayBuffer, fileObj.mime);
+                  img = await mergedPdf.embedPng(pngBytes);
+                }
               } catch (_) {
                 const pngBytes = await convertImageToPngBytes(fileObj.arrayBuffer, fileObj.mime);
                 img = await mergedPdf.embedPng(pngBytes);
               }
-              // Auto-orient A4 page to match landscape vs portrait images
+              // Preserve original image orientation on A4 page (Landscape A4 if width > height, Portrait A4 otherwise)
               const [W, H] = img.width > img.height ? [A4H, A4W] : [A4W, A4H];
-              const pad = 28;
+              const pad = 24;
               const scale = Math.min((W - pad * 2) / img.width, (H - pad * 2) / img.height);
               const drawW = img.width * scale;
               const drawH = img.height * scale;
@@ -2875,15 +2922,19 @@
         const items = getActiveItems();
         const pend = items.filter((i) => getItemStatus(i) === 'pending');
         const nonA4 = items.filter((i) => getItemStatus(i) === 'uploaded' && getFiles(i.id).some((f) => f.nonA4));
+        const imgItems = items.filter((i) => getItemStatus(i) === 'uploaded' && getFiles(i.id).some((f) => f.type === 'image'));
 
-        if (pend.length || nonA4.length) {
+        if (pend.length || nonA4.length || imgItems.length) {
           app.pendingCompileMode = mode;
           let body = '';
-          if (pend.length) {
-            body += `<p style="margin:0 0 6px;font-weight:600;color:var(--amber-700)">Pending items (${pend.length}, will be left out of the PDF):</p><ul style="margin:0 0 12px;padding-left:20px;color:#334155">${pend.map((i) => `<li>${i.no}. ${escapeHtml(i.title)}</li>`).join('')}</ul>`;
-          }
           if (nonA4.length) {
-            body += `<p style="margin:0 0 6px;font-weight:600;color:var(--navy-800)">Items with non-A4 pages (kept as uploaded):</p><ul style="margin:0;padding-left:20px;color:#334155">${nonA4.map((i) => `<li>${i.no}. ${escapeHtml(i.title)}</li>`).join('')}</ul>`;
+            body += `<p style="margin:0 0 6px;font-weight:600;color:var(--amber-700)">Non-A4 PDF pages detected (will be proportionally scaled to fit A4, preserving original orientation):</p><ul style="margin:0 0 12px;padding-left:20px;color:#334155">${nonA4.map((i) => `<li>${i.no}. ${escapeHtml(i.title)}</li>`).join('')}</ul>`;
+          }
+          if (imgItems.length) {
+            body += `<p style="margin:0 0 6px;font-weight:600;color:var(--navy-800)">Image files attached (will be converted to A4-friendly pages in original orientation):</p><ul style="margin:0 0 12px;padding-left:20px;color:#334155">${imgItems.map((i) => `<li>${i.no}. ${escapeHtml(i.title)}</li>`).join('')}</ul>`;
+          }
+          if (pend.length) {
+            body += `<p style="margin:0 0 6px;font-weight:600;color:#475569">Pending items (${pend.length}, left out of the compiled PDF):</p><ul style="margin:0;padding-left:20px;color:#334155">${pend.map((i) => `<li>${i.no}. ${escapeHtml(i.title)}</li>`).join('')}</ul>`;
           }
           elPrecheckBody.innerHTML = body;
           elModalPrecheck.classList.remove('hidden');
@@ -2940,7 +2991,7 @@
         scheduleAutoSave();
       });
 
-      elFy.addEventListener('input', (e) => {
+      elFy.addEventListener('change', (e) => {
         app.draft.metadata.fy = e.target.value;
         renderSummaryBar();
         renderChecklist();
